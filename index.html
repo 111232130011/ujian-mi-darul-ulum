@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Server Ujian Madrasah (CBT) - MI DARUL ULUM</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- QRCode.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            madrasah: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            emas: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .bg-pattern {
+      background-color: #f0fdf4;
+      background-image: radial-gradient(#10b98122 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #05966966; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #059669aa; }
+  </style>
+</head>
+<body class="bg-pattern text-slate-800 min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LOGIN (SISWA & ADMIN)                             -->
+  <!-- ========================================================= -->
+  <div id="view-login" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-emerald-100 overflow-hidden">
+      <!-- Header Branding -->
+      <div class="bg-gradient-to-br from-madrasah-800 via-madrasah-700 to-madrasah-900 p-6 text-center text-white relative">
+        <div class="w-24 h-24 mx-auto bg-white rounded-full p-1.5 shadow-lg border-2 border-emas-400 flex items-center justify-center overflow-hidden mb-3">
+          <img id="login-logo" src="LOGO MI.jpeg" alt="Logo Madrasah" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <h1 id="login-school-name" class="text-xl font-extrabold tracking-tight leading-snug">MI DARUL ULUM</h1>
+        <p id="login-school-sub" class="text-xs text-emerald-100 font-medium mt-0.5">Kecamatan Ciater • Kab. Subang</p>
+        <div class="mt-3 inline-block px-3 py-1 rounded-full bg-emas-500/20 border border-emas-400/50 text-emas-400 text-[11px] font-bold tracking-wide uppercase">
+          <span id="login-exam-title">Ujian Madrasah Berbasis Komputer</span>
+        </div>
+      </div>
+
+      <!-- Tab Switcher: Siswa / Admin -->
+      <div class="flex border-b border-slate-100 bg-slate-50/80 p-1.5 gap-1.5">
+        <button id="tab-login-siswa" onclick="switchLoginTab('siswa')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-madrasah-800 shadow-sm">
+          <i class="fa-solid fa-user-graduate"></i> Siswa
+        </button>
+        <button id="tab-login-admin" onclick="switchLoginTab('admin')" class="flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-madrasah-700">
+          <i class="fa-solid fa-user-shield"></i> Admin
+        </button>
+      </div>
+
+      <!-- Form Login Siswa -->
+      <form id="form-login-siswa" onsubmit="handleLoginSiswa(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Username / NISN Siswa</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="siswa-login-user" type="text" required placeholder="Contoh: ahmad01" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 focus:ring-2 focus:ring-madrasah-200 outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="siswa-login-pass" type="password" required placeholder="Masukkan password" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 focus:ring-2 focus:ring-madrasah-200 outline-none text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-madrasah-700 to-madrasah-600 hover:from-madrasah-800 hover:to-madrasah-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk Ujian
+        </button>
+        <p class="text-[11px] text-center text-slate-400 pt-1">Akun demo siswa: <span class="font-mono font-semibold text-slate-600">ahmad01</span> / <span class="font-mono font-semibold text-slate-600">12345</span></p>
+      </form>
+
+      <!-- Form Login Admin -->
+      <form id="form-login-admin" onsubmit="handleLoginAdmin(event)" class="p-6 space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Username Admin</label>
+          <div class="relative">
+            <i class="fa-solid fa-user-tie absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="admin-login-user" type="text" required placeholder="admin" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emas-500 focus:ring-2 focus:ring-emas-100 outline-none text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Password Admin</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+            <input id="admin-login-pass" type="password" required placeholder="•••••" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emas-500 focus:ring-2 focus:ring-emas-100 outline-none text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emas-600 to-emas-500 hover:from-emas-700 hover:to-emas-600 text-white font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i> Masuk Panel Admin
+        </button>
+        <p class="text-[11px] text-center text-slate-400 pt-1">Default admin: <span class="font-mono font-semibold text-slate-600">admin</span> / <span class="font-mono font-semibold text-slate-600">admin</span></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: DASHBOARD ADMIN                                   -->
+  <!-- ========================================================= -->
+  <div id="view-admin" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar Desktop / Mobile Drawer -->
+    <aside id="admin-sidebar" class="w-full lg:w-64 bg-gradient-to-b from-madrasah-900 to-madrasah-800 text-white flex flex-col shrink-0 shadow-xl z-30">
+      <div class="p-5 flex items-center gap-3 border-b border-emerald-700/60">
+        <div class="w-12 h-12 bg-white rounded-full p-1 border-2 border-emas-400 shrink-0 overflow-hidden">
+          <img id="admin-sidebar-logo" src="LOGO MI.jpeg" alt="Logo" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <div class="min-w-0">
+          <h2 id="admin-sidebar-school" class="font-extrabold text-sm leading-tight truncate">MI DARUL ULUM</h2>
+          <span class="text-[11px] text-emas-400 font-semibold">Server Ujian Admin</span>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1 flex-1 overflow-y-auto">
+        <button onclick="switchAdminMenu('dashboard')" data-menu="dashboard" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white">
+          <i class="fa-solid fa-chart-pie w-5 text-emas-400"></i> Dashboard
+        </button>
+        <button onclick="switchAdminMenu('siswa')" data-menu="siswa" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          <i class="fa-solid fa-users w-5 text-emas-400"></i> Data Siswa
+        </button>
+        <button onclick="switchAdminMenu('soal')" data-menu="soal" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          <i class="fa-solid fa-book-open w-5 text-emas-400"></i> Bank Soal
+        </button>
+        <button onclick="switchAdminMenu('share')" data-menu="share" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          <i class="fa-solid fa-share-nodes w-5 text-emas-400"></i> Bagikan Link Ujian
+        </button>
+        <button onclick="switchAdminMenu('rekap')" data-menu="rekap" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          <i class="fa-solid fa-table-list w-5 text-emas-400"></i> Rekap Hasil Ujian
+        </button>
+        <button onclick="switchAdminMenu('settings')" data-menu="settings" class="admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10">
+          <i class="fa-solid fa-gear w-5 text-emas-400"></i> Pengaturan Server
+        </button>
+      </nav>
+      <div class="p-3 border-t border-emerald-700/60">
+        <button onclick="logout()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-sm font-bold transition">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar Admin
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Admin Content -->
+    <main class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+        <h1 id="admin-page-title" class="text-lg font-extrabold text-madrasah-900">Dashboard</h1>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-madrasah-800 text-xs font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Server Aktif
+        </div>
+      </header>
+
+      <div class="p-4 sm:p-6 space-y-6 flex-1">
+        <!-- SUB-PANEL: DASHBOARD -->
+        <section id="panel-dashboard" class="admin-panel space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-madrasah-700 flex items-center justify-center text-xl"><i class="fa-solid fa-users"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Siswa</p>
+                <p id="stat-siswa" class="text-2xl font-extrabold text-slate-800">0</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-emas-600 flex items-center justify-center text-xl"><i class="fa-solid fa-book"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Mata Pelajaran</p>
+                <p id="stat-mapel" class="text-2xl font-extrabold text-slate-800">0</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-xl"><i class="fa-solid fa-circle-question"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Total Soal</p>
+                <p id="stat-soal" class="text-2xl font-extrabold text-slate-800">0</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl"><i class="fa-solid fa-clipboard-check"></i></div>
+              <div>
+                <p class="text-xs font-semibold text-slate-500">Ujian Masuk</p>
+                <p id="stat-hasil" class="text-2xl font-extrabold text-slate-800">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-madrasah-800 to-madrasah-700 rounded-2xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-extrabold">Selamat Datang di Server Ujian Madrasah</h3>
+              <p class="text-sm text-emerald-100 mt-1">Kelola data siswa, bank soal bermedia gambar, bagikan link/QR, dan sinkronisasi otomatis ke Google Sheets dengan mudah.</p>
+            </div>
+            <button onclick="switchAdminMenu('rekap')" class="px-4 py-2.5 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-sm font-bold shadow transition shrink-0">
+              <i class="fa-solid fa-table-list mr-1.5"></i> Lihat Rekap &amp; Google Sheets
+            </button>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: DATA SISWA -->
+        <section id="panel-siswa" class="admin-panel hidden space-y-6">
+          <!-- Form Tambah/Edit Siswa Manual -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 id="siswa-form-title" class="font-bold text-madrasah-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-madrasah-600"></i> Tambah Data Siswa Manual
+            </h3>
+            <form id="form-siswa" onsubmit="saveSiswa(event)" class="space-y-4">
+              <input type="hidden" id="siswa-edit-id" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap *</label>
+                  <input id="siswa-nama" type="text" required placeholder="Contoh: Ahmad Fauzi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Kelas *</label>
+                  <input id="siswa-kelas" type="text" required placeholder="Contoh: VI-A" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Username *</label>
+                  <input id="siswa-username" type="text" required placeholder="Contoh: ahmad01" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Password *</label>
+                  <input id="siswa-password" type="text" required placeholder="Contoh: 12345" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <img id="siswa-foto-preview" src="https://placehold.co/100x100/065f46/ffffff?text=FOTO" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow" alt="Preview Foto" />
+                <div class="flex-1 w-full">
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Upload Foto Siswa (JPG/PNG)</label>
+                  <input id="siswa-foto-input" type="file" accept="image/*" onchange="handleSiswaFotoUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-madrasah-700 file:text-white file:font-semibold hover:file:bg-madrasah-800 cursor-pointer" />
+                </div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="btn-cancel-edit-siswa" onclick="resetSiswaForm()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold hover:bg-slate-50 transition">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-bold shadow transition flex items-center gap-2">
+                  <i class="fa-solid fa-floppy-disk"></i> Simpan Siswa
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Upload CSV Siswa -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <button onclick="downloadCsvTemplate()" class="w-full py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-download"></i> Download Template CSV
+            </button>
+            <label class="block border-2 border-dashed border-amber-300 bg-amber-50/50 hover:bg-amber-50 rounded-2xl p-6 text-center cursor-pointer transition">
+              <i class="fa-solid fa-cloud-arrow-up text-3xl text-emas-500 mb-2"></i>
+              <p class="font-bold text-sm text-slate-700">Pilih File CSV Siswa</p>
+              <p class="text-xs text-slate-500 mt-1">Format: Nama,Kelas,Username,Password (otomatis membersihkan karakter rusak/BOM)</p>
+              <input type="file" accept=".csv,text/csv" onchange="handleCsvUpload(event)" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Tabel Data Siswa -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-slate-800 text-sm">Daftar Siswa Terdaftar</h3>
+                <span id="badge-jml-siswa" class="px-2.5 py-1 rounded-full bg-emerald-100 text-madrasah-800 text-xs font-bold">0 Siswa</span>
+              </div>
+              <button id="btn-sync-siswa" onclick="syncAllStudentsToSheet()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Sync Semua Siswa ke Google Sheets
+              </button>
+            </div>
+            <div id="siswa-sync-status" class="hidden px-4 py-2.5 bg-emerald-50 border-b border-emerald-100 text-xs font-semibold text-madrasah-800 flex items-center gap-2"></div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3">Foto</th>
+                    <th class="px-4 py-3">Nama Lengkap</th>
+                    <th class="px-4 py-3">Kelas</th>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Password</th>
+                    <th class="px-4 py-3 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-siswa" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: BANK SOAL -->
+        <section id="panel-soal" class="admin-panel hidden space-y-6">
+          <!-- Kelola Mata Pelajaran -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-madrasah-900 flex items-center gap-2"><i class="fa-solid fa-folder-plus text-emas-500"></i> Kelola Mata Pelajaran</h3>
+            <form onsubmit="addMapel(event)" class="flex flex-col sm:flex-row gap-2">
+              <input id="input-mapel-baru" type="text" required placeholder="Tambah mata pelajaran baru (mis: Fikih, Bahasa Arab)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-sm font-bold transition shrink-0">
+                <i class="fa-solid fa-plus mr-1"></i> Tambah Mapel
+              </button>
+            </form>
+            <div id="list-mapel-badges" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Form Tambah/Edit Soal -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <h3 id="soal-form-title" class="font-bold text-madrasah-900 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-madrasah-600"></i> Tambah Soal Pilihan Ganda
+            </h3>
+            <form id="form-soal" onsubmit="saveSoal(event)" class="space-y-4">
+              <input type="hidden" id="soal-edit-id" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran *</label>
+                  <select id="soal-mapel" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Kunci Jawaban *</label>
+                  <select id="soal-kunci" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm bg-white">
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pertanyaan *</label>
+                <textarea id="soal-tanya" rows="3" required placeholder="Tuliskan pertanyaan di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Media Gambar (URL Opsional)</label>
+                  <input id="soal-img-url" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Atau Upload Gambar Soal</label>
+                  <input id="soal-img-file" type="file" accept="image/*" onchange="handleSoalImageUpload(event)" class="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-madrasah-700 file:text-white cursor-pointer" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Pilihan A *</label>
+                  <input id="soal-a" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Pilihan B *</label>
+                  <input id="soal-b" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Pilihan C *</label>
+                  <input id="soal-c" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Pilihan D *</label>
+                  <input id="soal-d" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+                </div>
+              </div>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="btn-cancel-edit-soal" onclick="resetSoalForm()" class="hidden px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 text-sm font-bold">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-bold shadow transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Soal
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Daftar Soal -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-sm">Daftar Bank Soal</h3>
+              <select id="filter-soal-mapel" onchange="renderSoalList()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none bg-slate-50"></select>
+            </div>
+            <div id="list-soal-container" class="divide-y divide-slate-100 p-4 space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: BAGIKAN LINK UJIAN -->
+        <section id="panel-share" class="admin-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl mx-auto text-center space-y-5">
+            <h3 class="text-lg font-extrabold text-madrasah-900">Bagikan Link Ujian Siswa</h3>
+            <p class="text-xs text-slate-500">Salin link di bawah, bagikan langsung ke grup WhatsApp kelas, atau tampilkan QR Code di proyektor.</p>
+            <div class="flex gap-2">
+              <input id="share-link-input" type="text" readonly class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-mono text-slate-700 outline-none" />
+              <button onclick="copyExamLink()" class="px-4 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold shrink-0">
+                <i class="fa-regular fa-copy mr-1"></i> Salin
+              </button>
+            </div>
+            <button onclick="shareToWhatsApp()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+              <i class="fa-brands fa-whatsapp text-lg"></i> Bagikan ke WhatsApp
+            </button>
+            <div class="pt-4 border-t border-slate-100 flex flex-col items-center gap-3">
+              <div id="qrcode-box" class="p-4 bg-white rounded-2xl border-2 border-emerald-100 shadow-sm"></div>
+              <button onclick="downloadQRCode()" class="px-4 py-2 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-bold">
+                <i class="fa-solid fa-download mr-1"></i> Unduh QR Code (PNG)
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: REKAP HASIL UJIAN -->
+        <section id="panel-rekap" class="admin-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-madrasah-900 flex items-center gap-2"><i class="fa-brands fa-google-drive text-emerald-600"></i> Integrasi Google Sheets</h3>
+              <button onclick="openGasModal()" class="px-3.5 py-1.5 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-code mr-1"></i> Kode Apps Script v2 &amp; Panduan
+              </button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="gsheet-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono outline-none focus:border-madrasah-500" />
+              <button onclick="saveGsheetUrlFromRekap()" class="px-4 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-xs font-bold shrink-0">Simpan URL</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-800 text-sm">Rekap Hasil Ujian Siswa</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-rekap-mapel" onchange="renderRekapTable()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none bg-slate-50"></select>
+                <button onclick="exportRekapCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  <i class="fa-solid fa-file-csv mr-1"></i> Export CSV
+                </button>
+                <button onclick="clearRekap()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">Hapus Semua</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-4 py-3">Waktu</th>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Nama Siswa</th>
+                    <th class="px-4 py-3">Kelas</th>
+                    <th class="px-4 py-3">Mapel</th>
+                    <th class="px-4 py-3">Benar</th>
+                    <th class="px-4 py-3">Salah</th>
+                    <th class="px-4 py-3">Nilai</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-rekap" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SUB-PANEL: PENGATURAN SERVER -->
+        <section id="panel-settings" class="admin-panel hidden space-y-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm max-w-2xl">
+            <h3 class="font-bold text-madrasah-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-sliders text-madrasah-600"></i> Pengaturan Server &amp; Identitas Madrasah</h3>
+            <form onsubmit="saveSettings(event)" class="space-y-4">
+              <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <img id="set-preview-logo" src="LOGO MI.jpeg" alt="Preview Logo" class="w-16 h-16 rounded-full object-contain bg-white border-2 border-emas-400 p-1" />
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Ganti Logo Madrasah (JPG/PNG)</label>
+                  <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-madrasah-700 file:text-white file:font-semibold cursor-pointer" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Nama Sekolah / Madrasah *</label>
+                  <input id="set-school-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Subjudul / Alamat *</label>
+                  <input id="set-school-sub" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Judul Ujian *</label>
+                  <input id="set-exam-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Durasi Ujian (Menit) *</label>
+                  <input id="set-duration" type="number" min="5" max="240" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">URL Webhook Google Sheets (Apps Script Web App)</label>
+                <input id="set-gsheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-madrasah-500 outline-none text-sm font-mono" />
+                <p class="text-[11px] text-slate-400 mt-1">Digunakan untuk sinkronisasi otomatis Data Siswa (tab <code>Data_Siswa</code>) &amp; Rekap Hasil Ujian (tab <code>Rekap_Nilai</code>).</p>
+              </div>
+              <div class="pt-2 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-bold shadow transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Pengaturan
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: PORTAL & RUANG UJIAN SISWA                        -->
+  <!-- ========================================================= -->
+  <div id="view-siswa" class="hidden min-h-screen flex flex-col">
+    <!-- Header Ujian -->
+    <header class="bg-gradient-to-r from-madrasah-900 to-madrasah-700 text-white px-4 sm:px-6 py-3 shadow-lg flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 bg-white rounded-full p-0.5 border border-emas-400 shrink-0 overflow-hidden">
+          <img id="siswa-header-logo" src="LOGO MI.jpeg" alt="Logo" class="w-full h-full object-contain rounded-full" />
+        </div>
+        <div class="min-w-0">
+          <h2 id="siswa-header-school" class="font-extrabold text-sm leading-tight truncate">MI DARUL ULUM</h2>
+          <p id="siswa-header-info" class="text-[11px] text-emerald-100 truncate">Peserta Ujian</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <div id="exam-timer-box" class="hidden px-3 py-1.5 rounded-xl bg-emas-500 text-white font-mono font-extrabold text-sm shadow">
+          <i class="fa-regular fa-clock mr-1"></i> <span id="exam-timer">60:00</span>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-xs font-bold transition">Keluar</button>
+      </div>
+    </header>
+
+    <!-- Pilih Mata Pelajaran -->
+    <div id="siswa-select-mapel" class="max-w-3xl w-full mx-auto p-4 sm:p-8 flex-1">
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex items-center gap-4 border-b border-slate-100 pb-4">
+          <img id="siswa-profile-photo" src="https://placehold.co/100x100/065f46/ffffff?text=S" class="w-16 h-16 rounded-full object-cover border-2 border-emas-400 shadow" alt="Foto Siswa" />
+          <div>
+            <h3 id="siswa-profile-name" class="text-lg font-extrabold text-madrasah-900">Nama Siswa</h3>
+            <p id="siswa-profile-meta" class="text-xs text-slate-500">Kelas • Username</p>
+          </div>
+        </div>
+        <h4 class="font-bold text-slate-700 text-sm">Pilih Mata Pelajaran Ujian:</h4>
+        <div id="siswa-mapel-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- Mengerjakan Soal -->
+    <div id="siswa-exam-area" class="hidden max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-4 gap-5">
+      <div class="lg:col-span-3 space-y-4">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span id="exam-mapel-label" class="px-3 py-1 rounded-full bg-emerald-100 text-madrasah-800 text-xs font-bold">Mapel</span>
+            <span id="exam-q-number" class="text-xs font-bold text-slate-500">Soal 1 / 10</span>
+          </div>
+          <div id="exam-q-image-wrap" class="hidden">
+            <img id="exam-q-image" src="" alt="Gambar Soal" class="max-h-64 rounded-xl border border-slate-200 mx-auto" />
+          </div>
+          <p id="exam-q-text" class="text-base sm:text-lg font-semibold text-slate-800 leading-relaxed"></p>
+          <div id="exam-options" class="space-y-2.5 pt-2"></div>
+        </div>
+        <div class="flex items-center justify-between">
+          <button onclick="prevQuestion()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm font-bold hover:bg-slate-50 transition">
+            <i class="fa-solid fa-arrow-left mr-1"></i> Sebelumnya
+          </button>
+          <button id="btn-next-q" onclick="nextQuestion()" class="px-4 py-2.5 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white text-sm font-bold transition">
+            Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Nomor Soal -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm h-fit space-y-4">
+        <h4 class="font-bold text-xs text-slate-600 uppercase tracking-wide">Navigasi Nomor Soal</h4>
+        <div id="exam-nav-grid" class="grid grid-cols-5 gap-2"></div>
+        <button onclick="finishExam()" class="w-full py-3 rounded-xl bg-emas-500 hover:bg-emas-600 text-white text-sm font-bold shadow transition">
+          <i class="fa-solid fa-paper-plane mr-1"></i> Kirim Ujian
+        </button>
+      </div>
+    </div>
+
+    <!-- Hasil Ujian Siswa -->
+    <div id="siswa-result-area" class="hidden max-w-md w-full mx-auto p-6 flex-1 flex items-center">
+      <div class="bg-white rounded-3xl p-8 border border-emerald-100 shadow-xl text-center w-full space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-madrasah-700 flex items-center justify-center text-3xl">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="text-xl font-extrabold text-madrasah-900">Ujian Selesai!</h3>
+        <p class="text-xs text-slate-500">Jawaban Anda telah tersimpan dan dikirim ke server.</p>
+        <div class="py-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+          <p class="text-xs font-bold text-madrasah-700 uppercase">Nilai Anda</p>
+          <p id="result-score" class="text-5xl font-extrabold text-madrasah-900 mt-1">100</p>
+          <p id="result-detail" class="text-xs text-slate-600 mt-2">Benar: 0 • Salah: 0</p>
+        </div>
+        <button onclick="backToMapelSelect()" class="w-full py-3 rounded-xl bg-madrasah-700 hover:bg-madrasah-800 text-white font-bold text-sm transition">
+          Kembali ke Daftar Mapel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: KODE GOOGLE APPS SCRIPT v2                         -->
+  <!-- ========================================================= -->
+  <div id="modal-gas" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="font-extrabold text-madrasah-900">Panduan &amp; Kode Google Apps Script v2</h3>
+        <button onclick="closeGasModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-600">
+        <ol class="list-decimal list-inside space-y-1">
+          <li>Buka <b>Google Sheets</b> → menu <b>Ekstensi</b> → <b>Apps Script</b>.</li>
+          <li>Hapus kode lama, lalu <b>Salin &amp; Tempel</b> kode di bawah ini.</li>
+          <li>Klik <b>Simpan</b> → <b>Terapkan (Deploy)</b> → <b>Deployment baru / Edit (Versi baru)</b> → <b>Aplikasi web</b> → Akses: <b>Siapa saja (Anyone)</b>.</li>
+          <li>Salin URL berakhiran <code>/exec</code> ke kolom Webhook di menu <b>Pengaturan Server</b>.</li>
+        </ol>
+        <div class="relative">
+          <button onclick="copyGasCode()" class="absolute top-3 right-3 px-3 py-1.5 bg-emas-500 hover:bg-emas-600 text-white text-xs font-semibold rounded-lg shadow transition flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i> Salin Kode
+          </button>
+          <pre id="gas-code-block" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var data = JSON.parse(e.postData.contents);
+
+    // 1. Jika yang dikirim adalah DATA SISWA
+    if (data.type === "siswa") {
+      var sheetSiswa = ss.getSheetByName("Data_Siswa") || ss.insertSheet("Data_Siswa");
+      if (sheetSiswa.getLastRow() === 0) {
+        sheetSiswa.appendRow(["Waktu Input", "Username", "Password", "Nama Lengkap", "Kelas"]);
+      }
+      sheetSiswa.appendRow([
+        new Date().toLocaleString("id-ID"),
+        "'" + (data.username || ""),
+        data.password || "",
+        data.nama || "",
+        data.kelas || ""
+      ]);
+      return ContentService
+        .createTextOutput(JSON.stringify({ status: "success", type: "siswa" }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    // 2. Jika yang dikirim adalah REKAP HASIL UJIAN
+    var sheetNilai = ss.getSheetByName("Rekap_Nilai") || ss.insertSheet("Rekap_Nilai");
+    if (sheetNilai.getLastRow() === 0) {
+      sheetNilai.appendRow(["Waktu Submit", "Username", "Nama Siswa", "Kelas", "Mata Pelajaran", "Benar", "Salah", "Nilai"]);
+    }
+    sheetNilai.appendRow([
+      data.timestamp || new Date().toLocaleString("id-ID"),
+      "'" + (data.username || ""),
+      data.nama || "-",
+      data.kelas || "-",
+      data.mapel || "-",
+      data.benar || 0,
+      data.salah || 0,
+      data.nilai || 0
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", type: "nilai" }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput("Server Google Sheets Ujian MI Darul Ulum (v2) Aktif!");
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    const FALLBACK_LOGO_SVG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#065f46" stroke="#fbbf24" stroke-width="6"/>
+        <path d="M60 22 C44 38, 34 46, 34 62 L86 62 C86 46, 76 38, 60 22 Z" fill="#10b981" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="30" y="64" width="60" height="24" rx="4" fill="#ffffff"/>
+        <text x="60" y="81" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#065f46" text-anchor="middle">MI DU</text>
+      </svg>
+    `);
+
+    const STORAGE_KEY = 'cbt_mi_darul_ulum_v2';
+    const DEFAULT_DB = {
+      settings: {
+        schoolName: 'MI DARUL ULUM',
+        schoolSub: 'Kecamatan Ciater • Kab. Subang',
+        examTitle: 'Ujian Madrasah Berbasis Komputer',
+        duration: 60,
+        logo: '',
+        gsheetUrl: ''
+      },
+      students: [
+        { id: 'std-1', nama: 'Ahmad Fauzi', kelas: 'VI-A', username: 'ahmad01', password: '12345', foto: 'https://placehold.co/120x120/065f46/ffffff?text=AF' },
+        { id: 'std-2', nama: 'Siti Aminah', kelas: 'VI-A', username: 'siti02', password: '12345', foto: 'https://placehold.co/120x120/047857/ffffff?text=SA' }
+      ],
+      subjects: ['Al-Quran Hadis', 'Akidah Akhlak', 'Fikih'],
+      questions: [
+        {
+          id: 'q-1',
+          mapel: 'Al-Quran Hadis',
+          tanya: 'Surat Al-Fatihah terdiri dari berapa ayat?',
+          img: '',
+          a: '5 ayat', b: '6 ayat', c: '7 ayat', d: '8 ayat',
+          kunci: 'C'
+        },
+        {
+          id: 'q-2',
+          mapel: 'Fikih',
+          tanya: 'Rukun Islam yang pertama adalah...',
+          img: '',
+          a: 'Salat', b: 'Mengucapkan dua kalimat syahadat', c: 'Zakat', d: 'Puasa',
+          kunci: 'B'
+        },
+        {
+          id: 'q-3',
+          mapel: 'Akidah Akhlak',
+          tanya: 'Beriman kepada malaikat termasuk rukun iman ke-...',
+          img: '',
+          a: '1', b: '2', c: '3', d: '4',
+          kunci: 'B'
+        }
+      ],
+      results: []
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || structuredClone(DEFAULT_DB);
+    let currentUser = null;
+    let siswaFotoBase64 = '';
+    let soalImgBase64 = '';
+    let settingsLogoBase64 = '';
+
+    // Exam runtime state
+    let examState = { mapel: '', questions: [], answers: {}, currentIndex: 0, timerInterval: null, remainingSec: 0 };
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      updateStats();
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-slate-800 text-white border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+    }
+
+    function getLogoSrc() {
+      return db.settings.logo || 'LOGO MI.jpeg';
+    }
+
+    function setupLogoFallbacks() {
+      ['login-logo', 'admin-sidebar-logo', 'set-preview-logo', 'siswa-header-logo'].forEach(id => {
+        const img = document.getElementById(id);
+        if (img) {
+          img.onerror = () => { if (img.src !== FALLBACK_LOGO_SVG) img.src = FALLBACK_LOGO_SVG; };
+        }
+      });
+    }
+
+    function applySchoolBranding() {
+      const s = db.settings;
+      const logoSrc = getLogoSrc();
+      document.getElementById('login-school-name').textContent = s.schoolName;
+      document.getElementById('login-school-sub').textContent = s.schoolSub;
+      document.getElementById('login-exam-title').textContent = s.examTitle;
+      document.getElementById('admin-sidebar-school').textContent = s.schoolName;
+      document.getElementById('siswa-header-school').textContent = s.schoolName;
+      ['login-logo', 'admin-sidebar-logo', 'set-preview-logo', 'siswa-header-logo'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.src = logoSrc;
+      });
+      document.getElementById('set-school-name').value = s.schoolName;
+      document.getElementById('set-school-sub').value = s.schoolSub;
+      document.getElementById('set-exam-title').value = s.examTitle;
+      document.getElementById('set-duration').value = s.duration;
+      document.getElementById('set-gsheet-url').value = s.gsheetUrl || '';
+      document.getElementById('gsheet-url-input').value = s.gsheetUrl || '';
+    }
+
+    // =========================================================
+    // AUTH & NAVIGATION
+    // =========================================================
+    function switchLoginTab(tab) {
+      const isSiswa = tab === 'siswa';
+      document.getElementById('form-login-siswa').classList.toggle('hidden', !isSiswa);
+      document.getElementById('form-login-admin').classList.toggle('hidden', isSiswa);
+      document.getElementById('tab-login-siswa').className = isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-madrasah-800 shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-madrasah-700';
+      document.getElementById('tab-login-admin').className = !isSiswa
+        ? 'flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-white text-emas-700 shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 text-slate-500 hover:text-emas-700';
+    }
+
+    function handleLoginSiswa(e) {
+      e.preventDefault();
+      const u = document.getElementById('siswa-login-user').value.trim();
+      const p = document.getElementById('siswa-login-pass').value.trim();
+      const found = db.students.find(s => s.username === u && s.password === p);
+      if (!found) {
+        showToast('Username atau Password siswa salah!', 'error');
+        return;
+      }
+      currentUser = found;
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-siswa').classList.remove('hidden');
+      document.getElementById('siswa-header-info').textContent = `${found.nama} (${found.kelas})`;
+      document.getElementById('siswa-profile-name').textContent = found.nama;
+      document.getElementById('siswa-profile-meta').textContent = `Kelas: ${found.kelas} • Username: ${found.username}`;
+      document.getElementById('siswa-profile-photo').src = found.foto || `https://placehold.co/100x100/065f46/ffffff?text=${encodeURIComponent(found.nama.substring(0,2).toUpperCase())}`;
+      renderSiswaMapelGrid();
+      backToMapelSelect();
+      showToast(`Selamat datang, ${found.nama}!`, 'success');
+    }
+
+    function handleLoginAdmin(e) {
+      e.preventDefault();
+      const u = document.getElementById('admin-login-user').value.trim();
+      const p = document.getElementById('admin-login-pass').value.trim();
+      if (u !== 'admin' || p !== 'admin') {
+        showToast('Username atau Password admin salah!', 'error');
+        return;
+      }
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('view-admin').classList.remove('hidden');
+      updateStats();
+      renderSiswaTable();
+      renderMapelOptions();
+      renderSoalList();
+      renderRekapTable();
+      initSharePanel();
+      showToast('Berhasil masuk ke Panel Admin!', 'success');
+    }
+
+    function logout() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      currentUser = null;
+      document.getElementById('view-admin').classList.add('hidden');
+      document.getElementById('view-siswa').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+    }
+
+    function switchAdminMenu(menu) {
+      const titles = {
+        dashboard: 'Dashboard',
+        siswa: 'Data Siswa',
+        soal: 'Bank Soal',
+        share: 'Bagikan Link Ujian',
+        rekap: 'Rekap Hasil Ujian',
+        settings: 'Pengaturan Server'
+      };
+      document.getElementById('admin-page-title').textContent = titles[menu] || 'Admin';
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`panel-${menu}`).classList.remove('hidden');
+      document.querySelectorAll('.admin-nav-btn').forEach(btn => {
+        btn.className = btn.dataset.menu === menu
+          ? 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition bg-white/15 text-white'
+          : 'admin-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition text-emerald-100 hover:bg-white/10';
+      });
+      if (menu === 'share') initSharePanel();
+    }
+
+    function updateStats() {
+      document.getElementById('stat-siswa').textContent = db.students.length;
+      document.getElementById('stat-mapel').textContent = db.subjects.length;
+      document.getElementById('stat-soal').textContent = db.questions.length;
+      document.getElementById('stat-hasil').textContent = db.results.length;
+    }
+
+    // =========================================================
+    // DATA SISWA & SYNC GOOGLE SHEETS
+    // =========================================================
+    function handleSiswaFotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        siswaFotoBase64 = ev.target.result;
+        document.getElementById('siswa-foto-preview').src = siswaFotoBase64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetSiswaForm() {
+      document.getElementById('form-siswa').reset();
+      document.getElementById('siswa-edit-id').value = '';
+      siswaFotoBase64 = '';
+      document.getElementById('siswa-foto-preview').src = 'https://placehold.co/100x100/065f46/ffffff?text=FOTO';
+      document.getElementById('siswa-form-title').innerHTML = '<i class="fa-solid fa-user-plus text-madrasah-600"></i> Tambah Data Siswa Manual';
+      document.getElementById('btn-cancel-edit-siswa').classList.add('hidden');
+    }
+
+    function saveSiswa(e) {
+      e.preventDefault();
+      const id = document.getElementById('siswa-edit-id').value;
+      const nama = document.getElementById('siswa-nama').value.trim();
+      const kelas = document.getElementById('siswa-kelas').value.trim();
+      const username = document.getElementById('siswa-username').value.trim().replace(/[\uFEFF\uFFFD]/g, '');
+      const password = document.getElementById('siswa-password').value.trim();
+
+      if (id) {
+        const idx = db.students.findIndex(s => s.id === id);
+        if (idx > -1) {
+          db.students[idx] = { ...db.students[idx], nama, kelas, username, password, foto: siswaFotoBase64 || db.students[idx].foto };
+          showToast('Data siswa berhasil diperbarui!', 'success');
+        }
+      } else {
+        if (db.students.some(s => s.username === username)) {
+          showToast('Username sudah digunakan siswa lain!', 'error');
+          return;
+        }
+        const newStudent = {
+          id: 'std-' + Date.now(),
+          nama, kelas, username, password,
+          foto: siswaFotoBase64 || `https://placehold.co/120x120/065f46/ffffff?text=${encodeURIComponent(nama.substring(0,2).toUpperCase())}`
+        };
+        db.students.push(newStudent);
+        showToast('Siswa baru berhasil ditambahkan!', 'success');
+        if (db.settings.gsheetUrl) sendSingleStudentToSheet(newStudent);
+      }
+      saveData();
+      resetSiswaForm();
+      renderSiswaTable();
+    }
+
+    function editSiswa(id) {
+      const s = db.students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('siswa-edit-id').value = s.id;
+      document.getElementById('siswa-nama').value = s.nama;
+      document.getElementById('siswa-kelas').value = s.kelas;
+      document.getElementById('siswa-username').value = s.username;
+      document.getElementById('siswa-password').value = s.password;
+      document.getElementById('siswa-foto-preview').src = s.foto;
+      document.getElementById('siswa-form-title').innerHTML = '<i class="fa-solid fa-user-pen text-emas-600"></i> Edit Data Siswa';
+      document.getElementById('btn-cancel-edit-siswa').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteSiswa(id) {
+      db.students = db.students.filter(s => s.id !== id);
+      saveData();
+      renderSiswaTable();
+      showToast('Data siswa dihapus.', 'info');
+    }
+
+    function renderSiswaTable() {
+      const tbody = document.getElementById('tbody-siswa');
+      document.getElementById('badge-jml-siswa').textContent = `${db.students.length} Siswa`;
+      if (db.students.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400 text-xs">Belum ada data siswa.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = db.students.map(s => `
+        <tr class="hover:bg-slate-50/70 transition">
+          <td class="px-4 py-3"><img src="${s.foto}" class="w-10 h-10 rounded-full object-cover border border-emerald-200" alt="${s.nama}" /></td>
+          <td class="px-4 py-3 font-bold text-slate-800">${s.nama}</td>
+          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${s.kelas}</span></td>
+          <td class="px-4 py-3 font-mono text-xs text-madrasah-700 font-semibold">${s.username}</td>
+          <td class="px-4 py-3 font-mono text-xs text-slate-500">${s.password}</td>
+          <td class="px-4 py-3 text-right space-x-1">
+            <button onclick="editSiswa('${s.id}')" class="p-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-700 transition" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteSiswa('${s.id}')" class="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function sendSingleStudentToSheet(student) {
+      const url = db.settings.gsheetUrl;
+      if (!url) return;
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: 'siswa',
+            username: student.username,
+            password: student.password,
+            nama: student.nama,
+            kelas: student.kelas
+          })
+        });
+        showToast(`Siswa "${student.nama}" terkirim ke Google Sheets!`, 'success');
+      } catch (e) {
+        showToast('Gagal kirim otomatis siswa ke Google Sheets.', 'error');
+      }
+    }
+
+    async function syncAllStudentsToSheet() {
+      const url = db.settings.gsheetUrl || document.getElementById('set-gsheet-url').value.trim() || document.getElementById('gsheet-url-input').value.trim();
+      const btn = document.getElementById('btn-sync-siswa');
+      const statusBox = document.getElementById('siswa-sync-status');
+      if (!url) {
+        showToast('Isi URL Webhook Google Sheets terlebih dahulu di menu Pengaturan Server!', 'error');
+        return;
+      }
+      if (db.students.length === 0) {
+        showToast('Belum ada data siswa untuk disinkronkan.', 'info');
+        return;
+      }
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+      statusBox.classList.remove('hidden');
+
+      let sent = 0, failed = 0;
+      for (const s of db.students) {
+        statusBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-madrasah-600"></i> Mengirim siswa ${sent + failed + 1} dari ${db.students.length}: <strong>${s.nama}</strong>...`;
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              type: 'siswa',
+              username: s.username,
+              password: s.password,
+              nama: s.nama,
+              kelas: s.kelas
+            })
+          });
+          sent++;
+        } catch (err) {
+          failed++;
+        }
+      }
+      btn.disabled = false;
+      btn.classList.remove('opacity-70', 'cursor-not-allowed');
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Sync Semua Siswa ke Google Sheets';
+      if (failed === 0) {
+        statusBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Berhasil mengirim seluruh <strong>${sent} siswa</strong> ke tab <code>Data_Siswa</code> Google Sheets!`;
+        showToast(`${sent} siswa berhasil disinkronkan ke Google Sheets!`, 'success');
+      } else {
+        statusBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Terkirim: <strong>${sent}</strong>, Gagal: <strong>${failed}</strong>. Periksa URL Web App.`;
+      }
+    }
+
+    function downloadCsvTemplate() {
+      const csv = 'Nama,Kelas,Username,Password\nBudi Santoso,VI-A,budi01,12345\nAisyah Putri,VI-B,aisyah02,12345';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'template_siswa_mi_darul_ulum.csv';
+      a.click();
+    }
+
+    function handleCsvUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const text = ev.target.result.replace(/[\uFEFF\uFFFD]/g, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        let added = 0;
+        for (let i = 0; i < lines.length; i++) {
+          if (i === 0 && lines[i].toLowerCase().includes('username')) continue;
+          const cols = lines[i].split(',').map(c => c.trim().replace(/[\uFEFF\uFFFD]/g, ''));
+          if (cols.length >= 4 && cols[0] && cols[2]) {
+            const cleanUsername = cols[2].replace(/[\uFEFF\uFFFD]/g, '');
+            if (!db.students.some(s => s.username === cleanUsername)) {
+              db.students.push({
+                id: 'std-' + Date.now() + '-' + i,
+                nama: cols[0],
+                kelas: cols[1],
+                username: cleanUsername,
+                password: cols[3],
+                foto: `https://placehold.co/120x120/047857/ffffff?text=${encodeURIComponent(cols[0].substring(0,2).toUpperCase())}`
+              });
+              added++;
+            }
+          }
+        }
+        saveData();
+        renderSiswaTable();
+        showToast(`${added} siswa berhasil diimpor dari CSV!`, 'success');
+        e.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================
+    // BANK SOAL & MATA PELAJARAN
+    // =========================================================
+    function addMapel(e) {
+      e.preventDefault();
+      const val = document.getElementById('input-mapel-baru').value.trim();
+      if (!val || db.subjects.includes(val)) {
+        showToast('Mata pelajaran sudah ada atau kosong!', 'error');
+        return;
+      }
+      db.subjects.push(val);
+      document.getElementById('input-mapel-baru').value = '';
+      saveData();
+      renderMapelOptions();
+      showToast(`Mata pelajaran "${val}" ditambahkan.`, 'success');
+    }
+
+    function deleteMapel(name) {
+      db.subjects = db.subjects.filter(m => m !== name);
+      db.questions = db.questions.filter(q => q.mapel !== name);
+      saveData();
+      renderMapelOptions();
+      renderSoalList();
+      showToast(`Mata pelajaran "${name}" dihapus.`, 'info');
+    }
+
+    function renderMapelOptions() {
+      document.getElementById('list-mapel-badges').innerHTML = db.subjects.map(m => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-madrasah-800 text-xs font-bold">
+          ${m}
+          <button onclick="deleteMapel('${m}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-xmark"></i></button>
+        </span>
+      `).join('');
+      const opts = db.subjects.map(m => `<option value="${m}">${m}</option>`).join('');
+      document.getElementById('soal-mapel').innerHTML = opts;
+      document.getElementById('filter-soal-mapel').innerHTML = `<option value="ALL">Semua Mapel</option>` + opts;
+      document.getElementById('filter-rekap-mapel').innerHTML = `<option value="ALL">Semua Mapel</option>` + opts;
+    }
+
+    function handleSoalImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { soalImgBase64 = ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function resetSoalForm() {
+      document.getElementById('form-soal').reset();
+      document.getElementById('soal-edit-id').value = '';
+      soalImgBase64 = '';
+      document.getElementById('soal-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-madrasah-600"></i> Tambah Soal Pilihan Ganda';
+      document.getElementById('btn-cancel-edit-soal').classList.add('hidden');
+    }
+
+    function saveSoal(e) {
+      e.preventDefault();
+      const id = document.getElementById('soal-edit-id').value;
+      const qData = {
+        mapel: document.getElementById('soal-mapel').value,
+        kunci: document.getElementById('soal-kunci').value,
+        tanya: document.getElementById('soal-tanya').value.trim(),
+        img: soalImgBase64 || document.getElementById('soal-img-url').value.trim(),
+        a: document.getElementById('soal-a').value.trim(),
+        b: document.getElementById('soal-b').value.trim(),
+        c: document.getElementById('soal-c').value.trim(),
+        d: document.getElementById('soal-d').value.trim()
+      };
+      if (id) {
+        const idx = db.questions.findIndex(q => q.id === id);
+        if (idx > -1) db.questions[idx] = { id, ...qData };
+        showToast('Soal berhasil diperbarui!', 'success');
+      } else {
+        db.questions.push({ id: 'q-' + Date.now(), ...qData });
+        showToast('Soal baru berhasil ditambahkan!', 'success');
+      }
+      saveData();
+      resetSoalForm();
+      renderSoalList();
+    }
+
+    function editSoal(id) {
+      const q = db.questions.find(x => x.id === id);
+      if (!q) return;
+      document.getElementById('soal-edit-id').value = q.id;
+      document.getElementById('soal-mapel').value = q.mapel;
+      document.getElementById('soal-kunci').value = q.kunci;
+      document.getElementById('soal-tanya').value = q.tanya;
+      document.getElementById('soal-img-url').value = q.img && q.img.startsWith('http') ? q.img : '';
+      soalImgBase64 = q.img && q.img.startsWith('data:') ? q.img : '';
+      document.getElementById('soal-a').value = q.a;
+      document.getElementById('soal-b').value = q.b;
+      document.getElementById('soal-c').value = q.c;
+      document.getElementById('soal-d').value = q.d;
+      document.getElementById('soal-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-emas-600"></i> Edit Soal';
+      document.getElementById('btn-cancel-edit-soal').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteSoal(id) {
+      db.questions = db.questions.filter(q => q.id !== id);
+      saveData();
+      renderSoalList();
+      showToast('Soal dihapus.', 'info');
+    }
+
+    function renderSoalList() {
+      const filter = document.getElementById('filter-soal-mapel').value || 'ALL';
+      const list = filter === 'ALL' ? db.questions : db.questions.filter(q => q.mapel === filter);
+      const wrap = document.getElementById('list-soal-container');
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">Belum ada soal untuk mata pelajaran ini.</p>`;
+        return;
+      }
+      wrap.innerHTML = list.map((q, i) => `
+        <div class="pt-3 first:pt-0 space-y-2">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-madrasah-800 text-[10px] font-bold">${q.mapel}</span>
+              <p class="font-bold text-sm text-slate-800 mt-1">${i + 1}. ${q.tanya}</p>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="editSoal('${q.id}')" class="p-1.5 rounded-lg bg-amber-100 text-amber-700 text-xs"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="deleteSoal('${q.id}')" class="p-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+          ${q.img ? `<img src="${q.img}" class="max-h-36 rounded-lg border border-slate-200" alt="Gambar Soal" />` : ''}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-600">
+            <span class="${q.kunci === 'A' ? 'font-bold text-emerald-700' : ''}">A. ${q.a}</span>
+            <span class="${q.kunci === 'B' ? 'font-bold text-emerald-700' : ''}">B. ${q.b}</span>
+            <span class="${q.kunci === 'C' ? 'font-bold text-emerald-700' : ''}">C. ${q.c}</span>
+            <span class="${q.kunci === 'D' ? 'font-bold text-emerald-700' : ''}">D. ${q.d}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // BAGIKAN LINK & QR CODE
+    // =========================================================
+    function initSharePanel() {
+      const link = window.location.href;
+      document.getElementById('share-link-input').value = link;
+      const box = document.getElementById('qrcode-box');
+      box.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(box, { text: link, width: 180, height: 180, colorDark: '#065f46', colorLight: '#ffffff' });
+      }
+    }
+
+    function copyExamLink() {
+      const input = document.getElementById('share-link-input');
+      input.select();
+      document.execCommand('copy');
+      showToast('Link ujian berhasil disalin!', 'success');
+    }
+
+    function shareToWhatsApp() {
+      const link = document.getElementById('share-link-input').value;
+      const text = encodeURIComponent(`Assalamu'alaikum Wr. Wb.\nSilakan masuk ke ${db.settings.examTitle} ${db.settings.schoolName} melalui link berikut:\n${link}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function downloadQRCode() {
+      const canvas = document.querySelector('#qrcode-box canvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'QR_Ujian_MI_Darul_Ulum.png';
+      a.click();
+    }
+
+    // =========================================================
+    // REKAP HASIL UJIAN & GOOGLE SHEETS
+    // =========================================================
+    function openGasModal() { document.getElementById('modal-gas').classList.remove('hidden'); }
+    function closeGasModal() { document.getElementById('modal-gas').classList.add('hidden'); }
+    function copyGasCode() {
+      const code = document.getElementById('gas-code-block').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Kode Apps Script v2 berhasil disalin!', 'success');
+    }
+
+    function saveGsheetUrlFromRekap() {
+      const url = document.getElementById('gsheet-url-input').value.trim();
+      db.settings.gsheetUrl = url;
+      document.getElementById('set-gsheet-url').value = url;
+      saveData();
+      showToast('URL Webhook Google Sheets disimpan!', 'success');
+    }
+
+    function renderRekapTable() {
+      const filter = document.getElementById('filter-rekap-mapel').value || 'ALL';
+      const list = filter === 'ALL' ? db.results : db.results.filter(r => r.mapel === filter);
+      const tbody = document.getElementById('tbody-rekap');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400 text-xs">Belum ada hasil ujian masuk.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 text-xs text-slate-500">${r.timestamp}</td>
+          <td class="px-4 py-3 font-mono text-xs">${r.username}</td>
+          <td class="px-4 py-3 font-bold text-slate-800">${r.nama}</td>
+          <td class="px-4 py-3 text-xs">${r.kelas}</td>
+          <td class="px-4 py-3 text-xs font-semibold text-madrasah-700">${r.mapel}</td>
+          <td class="px-4 py-3 text-xs font-bold text-emerald-600">${r.benar}</td>
+          <td class="px-4 py-3 text-xs font-bold text-rose-600">${r.salah}</td>
+          <td class="px-4 py-3 font-extrabold text-madrasah-900">${r.nilai}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportRekapCSV() {
+      if (db.results.length === 0) { showToast('Tidak ada data untuk diexport.', 'info'); return; }
+      const header = 'Waktu,Username,Nama,Kelas,Mapel,Benar,Salah,Nilai\n';
+      const rows = db.results.map(r => `"${r.timestamp}","${r.username}","${r.nama}","${r.kelas}","${r.mapel}",${r.benar},${r.salah},${r.nilai}`).join('\n');
+      const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rekap_nilai_mi_darul_ulum.csv';
+      a.click();
+    }
+
+    function clearRekap() {
+      db.results = [];
+      saveData();
+      renderRekapTable();
+      showToast('Seluruh rekap hasil ujian dikosongkan.', 'info');
+    }
+
+    // =========================================================
+    // PENGATURAN SERVER
+    // =========================================================
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        settingsLogoBase64 = ev.target.result;
+        document.getElementById('set-preview-logo').src = settingsLogoBase64;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSettings(e) {
+      e.preventDefault();
+      db.settings.schoolName = document.getElementById('set-school-name').value.trim();
+      db.settings.schoolSub = document.getElementById('set-school-sub').value.trim();
+      db.settings.examTitle = document.getElementById('set-exam-title').value.trim();
+      db.settings.duration = parseInt(document.getElementById('set-duration').value) || 60;
+      db.settings.gsheetUrl = document.getElementById('set-gsheet-url').value.trim();
+      if (settingsLogoBase64) db.settings.logo = settingsLogoBase64;
+      saveData();
+      applySchoolBranding();
+      showToast('Pengaturan server berhasil disimpan!', 'success');
+    }
+
+    // =========================================================
+    // UJIAN SISWA
+    // =========================================================
+    function renderSiswaMapelGrid() {
+      const grid = document.getElementById('siswa-mapel-grid');
+      grid.innerHTML = db.subjects.map(m => {
+        const count = db.questions.filter(q => q.mapel === m).length;
+        return `
+          <button onclick="startExam('${m}')" class="p-5 rounded-2xl border-2 border-emerald-100 hover:border-madrasah-500 bg-emerald-50/40 hover:bg-emerald-50 text-left transition flex flex-col gap-2">
+            <span class="font-extrabold text-madrasah-900">${m}</span>
+            <span class="text-xs text-slate-500">${count} Soal • ${db.settings.duration} Menit</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function backToMapelSelect() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      document.getElementById('exam-timer-box').classList.add('hidden');
+      document.getElementById('siswa-select-mapel').classList.remove('hidden');
+      document.getElementById('siswa-exam-area').classList.add('hidden');
+      document.getElementById('siswa-result-area').classList.add('hidden');
+    }
+
+    function startExam(mapel) {
+      const qs = db.questions.filter(q => q.mapel === mapel);
+      if (qs.length === 0) {
+        showToast('Belum ada soal untuk mata pelajaran ini!', 'error');
+        return;
+      }
+      const shuffled = [...qs].sort(() => Math.random() - 0.5);
+      examState = {
+        mapel,
+        questions: shuffled,
+        answers: {},
+        currentIndex: 0,
+        remainingSec: (db.settings.duration || 60) * 60,
+        timerInterval: null
+      };
+      document.getElementById('siswa-select-mapel').classList.add('hidden');
+      document.getElementById('siswa-result-area').classList.add('hidden');
+      document.getElementById('siswa-exam-area').classList.remove('hidden');
+      document.getElementById('exam-timer-box').classList.remove('hidden');
+      document.getElementById('exam-mapel-label').textContent = mapel;
+      startTimer();
+      renderCurrentQuestion();
+    }
+
+    function startTimer() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      const tick = () => {
+        const m = String(Math.floor(examState.remainingSec / 60)).padStart(2, '0');
+        const s = String(examState.remainingSec % 60).padStart(2, '0');
+        document.getElementById('exam-timer').textContent = `${m}:${s}`;
+        if (examState.remainingSec <= 0) finishExam();
+        examState.remainingSec--;
+      };
+      tick();
+      examState.timerInterval = setInterval(tick, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const q = examState.questions[examState.currentIndex];
+      document.getElementById('exam-q-number').textContent = `Soal ${examState.currentIndex + 1} / ${examState.questions.length}`;
+      document.getElementById('exam-q-text').textContent = q.tanya;
+      const imgWrap = document.getElementById('exam-q-image-wrap');
+      if (q.img) {
+        imgWrap.classList.remove('hidden');
+        document.getElementById('exam-q-image').src = q.img;
+      } else {
+        imgWrap.classList.add('hidden');
+      }
+      const chosen = examState.answers[q.id];
+      document.getElementById('exam-options').innerHTML = ['A', 'B', 'C', 'D'].map(opt => `
+        <button onclick="selectAnswer('${q.id}', '${opt}')" class="w-full text-left px-4 py-3 rounded-xl border-2 text-sm font-medium transition flex items-center gap-3 ${chosen === opt ? 'border-madrasah-600 bg-emerald-50 text-madrasah-900 font-bold' : 'border-slate-200 hover:border-madrasah-300 bg-white'}">
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${chosen === opt ? 'bg-madrasah-600 text-white' : 'bg-slate-100 text-slate-600'}">${opt}</span>
+          <span>${q[opt.toLowerCase()]}</span>
+        </button>
+      `).join('');
+      document.getElementById('exam-nav-grid').innerHTML = examState.questions.map((item, idx) => {
+        const answered = !!examState.answers[item.id];
+        const active = idx === examState.currentIndex;
+        return `<button onclick="jumpQuestion(${idx})" class="h-9 rounded-lg text-xs font-bold border transition ${active ? 'ring-2 ring-emas-500 border-madrasah-700' : ''} ${answered ? 'bg-madrasah-600 text-white border-madrasah-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function selectAnswer(qId, opt) {
+      examState.answers[qId] = opt;
+      renderCurrentQuestion();
+    }
+    function jumpQuestion(idx) { examState.currentIndex = idx; renderCurrentQuestion(); }
+    function prevQuestion() { if (examState.currentIndex > 0) { examState.currentIndex--; renderCurrentQuestion(); } }
+    function nextQuestion() { if (examState.currentIndex < examState.questions.length - 1) { examState.currentIndex++; renderCurrentQuestion(); } }
+
+    async function finishExam() {
+      if (examState.timerInterval) clearInterval(examState.timerInterval);
+      let benar = 0;
+      examState.questions.forEach(q => {
+        if (examState.answers[q.id] === q.kunci) benar++;
+      });
+      const total = examState.questions.length;
+      const salah = total - benar;
+      const nilai = Math.round((benar / total) * 100);
+      const record = {
+        type: 'nilai',
+        timestamp: new Date().toLocaleString('id-ID'),
+        username: currentUser.username,
+        nama: currentUser.nama,
+        kelas: currentUser.kelas,
+        mapel: examState.mapel,
+        benar, salah, nilai
+      };
+      db.results.unshift(record);
+      saveData();
+
+      if (db.settings.gsheetUrl) {
+        try {
+          await fetch(db.settings.gsheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(record)
+          });
+        } catch (e) {}
+      }
+
+      document.getElementById('exam-timer-box').classList.add('hidden');
+      document.getElementById('siswa-exam-area').classList.add('hidden');
+      document.getElementById('siswa-result-area').classList.remove('hidden');
+      document.getElementById('result-score').textContent = nilai;
+      document.getElementById('result-detail').textContent = `Benar: ${benar} • Salah: ${salah} (Dari ${total} soal)`;
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      setupLogoFallbacks();
+      applySchoolBranding();
+      updateStats();
+    });
+  </script>
+</body>
+</html>
